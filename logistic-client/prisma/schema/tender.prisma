@@ -1,0 +1,36 @@
+// Модель тендера (перевезення)
+model tender {
+  id                    String         @id @default(cuid())
+  user_id               String
+  user                  user           @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  
+  load_date             DateTime
+  unload_date           DateTime?
+  
+  driver_name           String
+  driver_phone          String
+  
+  vehicle_info          String
+  
+  owner_name            String?
+  owner_phone           String?
+  
+  client_name           String
+  client_phone          String?
+  
+  client_payment        Float
+  my_margin             Float
+  margin_payer          String         @default("client")
+  
+  status                String         @default("pending")
+  
+  created_at            DateTime       @default(now())
+  updated_at            DateTime       @updatedAt
+  
+  routes                tender_route[]
+
+  @@index([user_id])
+  @@index([load_date])
+  @@index([status])
+  @@map("tenders")
+}

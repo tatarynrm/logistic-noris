@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model user {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  tenders   tender[]
+
+  @@map("users")
+}
+
+model tender {
+  id             String         @id @default(cuid())
+  user_id        String
+  load_date      DateTime
+  unload_date    DateTime?
+  driver_name    String
+  driver_phone   String
+  vehicle_info   String
+  owner_name     String?
+  owner_phone    String?
+  client_name    String
+  client_phone   String?
+  client_payment Float
+  my_margin      Float
+  margin_payer   String         @default("client")
+  status         String         @default("pending")
+  created_at     DateTime       @default(now())
+  updated_at     DateTime       @updatedAt
+  routes         tender_route[]
+  user           user           @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([load_date])
+  @@index([status])
+  @@map("tenders")
+}
+
+model tender_route {
+  id           String   @id @default(cuid())
+  tender_id    String
+  type         String
+  sequence     Int
+  name         String
+  lat          Float
+  lng          Float
+  display_name String   @map("display_name")
+  created_at   DateTime @default(now())
+  tender       tender   @relation(fields: [tender_id], references: [id], onDelete: Cascade)
+
+  @@index([tender_id])
+  @@index([type])
+  @@map("tender_routes")
+}

@@ -1,0 +1,20 @@
+// Модель маршруту тендера (точки завантаження/вигрузки)
+model tender_route {
+  id         String   @id @default(cuid())
+  tender_id  String
+  tender     tender   @relation(fields: [tender_id], references: [id], onDelete: Cascade)
+  
+  type       String   // "load" або "unload"
+  sequence   Int      // порядок точки
+  
+  name       String
+  lat        Float
+  lng        Float
+  display_name String @map("display_name")
+  
+  created_at DateTime @default(now())
+
+  @@index([tender_id])
+  @@index([type])
+  @@map("tender_routes")
+}
